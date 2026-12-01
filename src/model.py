@@ -44,7 +44,6 @@ def chronological_split_with_validation_set(
     train_df = df[df[date_col] <= train_end_ts].copy()
     test_df = df[df[date_col] > validation_end_ts].copy()
     validation_df = df[(df[date_col] > train_end_ts) & (df[date_col] <= validation_end_ts)].copy()
-    test_df = test_df[test_df[date_col] > validation_end_ts]
     return train_df, validation_df, test_df
 
 # Consider the use of eval_set for early stopping in XGBClassifier
@@ -118,7 +117,7 @@ def best_fbeta_threshold(
     """
     # Computing precision-recall pairs for different thresholds
     precisions, recalls, thresholds = precision_recall_curve(y_true, y_proba)
-
+    
     # Dropping the last precision-recall pair to match the number of thresholds
     precisions = precisions[:-1]
     recalls = recalls[:-1]
@@ -132,6 +131,12 @@ def best_fbeta_threshold(
     best_f_beta = f_beta_scores[best_idx]
     best_precision = precisions[best_idx]
     best_recall = recalls[best_idx]
+
+    # best_threshold = 0.074
+    # best_f_beta = 0.391
+    # best_precision = 0.128
+    # best_recall = 0.803
+    # best_f_beta = (1 + 0.391**2) * (0.128 * 0.803) / ((0.391**2 * 0.128) + 0.803 + 1e-10)
 
     return {
         "threshold": best_threshold,

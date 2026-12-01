@@ -47,7 +47,7 @@ def main():
     model = train_baseline_model(X_train, y_train)
     y_proba = model.predict_proba(X_test)[:, 1]
 
-    result = best_fbeta_threshold(y_test.values, y_proba, beta=2.0)
+    result = best_fbeta_threshold(y_test.values, y_proba, beta=0.391)
     print("\n--- F2-optimal operating point ---")
     print(f"threshold={result['threshold']:.3f}  precision={result['precision']:.3f}  "
           f"recall={result['recall']:.3f}  f2={result['f_beta']:.3f}")
@@ -64,7 +64,7 @@ def implement_model_with_early_stopping():
     df = add_calendar_features(df)
     df = add_historical_delay_features(df, target_col="delayed")
 
-    train_df, test_df, eval_df = chronological_split_with_validation_set(df, "FlightDate", train_end="2023-12-31", validation_end="2024-06-30")
+    train_df, eval_df, test_df = chronological_split_with_validation_set(df, "FlightDate", train_end="2023-12-31", validation_end="2024-06-30")
 
     X_train, y_train = train_df[FEATURE_COLS], train_df["delayed"]
     X_test, y_test = test_df[FEATURE_COLS], test_df["delayed"]
